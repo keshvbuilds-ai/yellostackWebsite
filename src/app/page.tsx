@@ -1,56 +1,19 @@
-"use client";
-import ClientLogos from "@/components/cms/ClientLogos";
-import { useState } from "react";
-import Navigation from "@/components/Navigation";
-import Hero from "@/components/hero/Hero";
-import IntroSequence from "@/components/intro/IntroSequence";
-import ScrollAssembly from "@/components/ScrollAssembly";
-import LayerGallery from "@/components/LayerGallery";
-import InstagramSection from "@/components/InstagramSection";
-import ProfileStats from "@/components/ProfileStats";
-import Introduction from "@/components/Introduction";
-import Services from "@/components/Services";
-import WhyYellostack from "@/components/WhyYellostack";
+import type { Metadata } from 'next';
+import HomeExperience from './HomeExperience';
+import { seoMetadata } from '@/lib/seo';
+import { getLocale } from '@/lib/locale-server';
 
-import CTA from "@/components/CTA";
-import Blogs from "@/components/Blogs";
-import Footer from "@/components/Footer";
-import { AnimatePresence } from "framer-motion";
-import HomeChoreography from "@/components/animations/HomeChoreography";
-
-export default function Home() {
-  const [introDone, setIntroDone] = useState(false);
-
-  return (
-    <>
-      <AnimatePresence>
-        {!introDone && <IntroSequence onComplete={() => setIntroDone(true)} />}
-      </AnimatePresence>
-
-      <Navigation />
-      <HomeChoreography>
-      <main className="flex flex-col min-h-screen">
-        <Hero isIntroDone={introDone} />
-        <ProfileStats />
-        <Services />
-        <ScrollAssembly />
-        <LayerGallery />
-
-        <Introduction />
-        <WhyYellostack />
-        <Blogs />
-        <InstagramSection />
-        <CTA />
-        <ClientLogos home />
-      </main>
-      <Footer />
-      </HomeChoreography>
-    </>
-  );
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const title = locale === 'ar'
+    ? 'يللوستاك | منتجات رقمية وخدمات تقنية في السعودية'
+    : 'YelloStack | Digital products and technology services in Saudi Arabia';
+  const description = locale === 'ar'
+    ? 'نساعد الشركات على بناء منتجات رقمية وحلول تقنية عملية تشمل البرمجيات والذكاء الاصطناعي وتطبيقات الجوال.'
+    : 'Build practical digital products with YelloStack, a Saudi technology company delivering software, AI, mobile applications and connected digital experiences.';
+  return seoMetadata({ title, description, path: '/' });
 }
 
-
-
-
-
-
+export default function HomePage() {
+  return <HomeExperience />;
+}

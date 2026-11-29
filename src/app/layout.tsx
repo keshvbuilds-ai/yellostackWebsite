@@ -7,6 +7,7 @@ import SiteReveals from '@/components/animations/SiteReveals';
 import './locale.css';
 import { ContentProvider } from '@/components/cms/ContentProvider';
 import type { Metadata } from "next";
+import { SITE_ORIGIN } from '@/lib/seo';
 import localFont from "next/font/local";
 import "./globals.css";
 import "./media.css";
@@ -34,8 +35,11 @@ const geistMono = localFont({
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: "Yellostack — Digital experiences that move business forward",
-  description: "Strategy, design, and development for websites, apps, and digital products. Build your next digital experience with Yellostack.",
+  metadataBase: new URL(SITE_ORIGIN),
+  title: { default: 'YelloStack | Digital products and technology services in Saudi Arabia', template: '%s' },
+  description: 'Build practical digital products with YelloStack, a Saudi technology company delivering software, AI, mobile applications and connected digital experiences.',
+  openGraph: { type: 'website', siteName: 'YelloStack', images: [{ url: '/logoyelostack.png', alt: 'YelloStack' }] },
+  twitter: { card: 'summary_large_image', images: ['/logoyelostack.png'] },
 };
 
 export default async function RootLayout({

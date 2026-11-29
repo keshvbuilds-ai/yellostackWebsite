@@ -4,6 +4,20 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import CareersList from "@/components/CareersList";
 import CareersMarquee from "@/components/CareersMarquee";
+import type { Metadata } from 'next';
+import { seoMetadata } from '@/lib/seo';
+import { getLocale } from '@/lib/locale-server';
+
+export async function generateMetadata(): Promise<Metadata> {
+    const arabic = await getLocale() === 'ar';
+    return seoMetadata({
+        title: arabic ? 'الوظائف في يللوستاك | ابنِ ما هو قادم' : 'Careers at YelloStack | Build what comes next',
+        description: arabic
+            ? 'انضم إلى يللوستاك وساهم بفضولك وخبرتك وأفكارك في ابتكار تجارب رقمية تربط بين الناس والأعمال.'
+            : 'Bring your curiosity, craft and ideas to YelloStack. Explore opportunities to create digital experiences that connect people and business.',
+        path: '/careers',
+    });
+}
 
 export default function CareersPage() {
     return (

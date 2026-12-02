@@ -14,10 +14,13 @@ import Footer from '@/components/Footer';
 import AIExperience from '@/components/ai/AIExperience';
 import MediaPanel from '@/components/MediaPanel';
 import { pageMedia } from '@/content/media';
+import { seoMetadata } from '@/lib/seo';
 
 import { LocalText } from '@/components/cms/ContentProvider';
 import ContactExperience from '@/components/engagement/ContactExperience';
 import { getLocalizedContent as getSiteContent } from '@/lib/locale-server';
+import { getLocale } from '@/lib/locale-server';
+import { translate } from '@/lib/i18n';
 import ClientLogos from '@/components/cms/ClientLogos';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -41,7 +44,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const path = (await params).slug.join('/');
   const page = innerPages.find(p => p.slug === path);
   const post = blogPosts.find(p => `blog/${p.slug}` === path);
-  return { title: `${page?.title ?? post?.title ?? 'Journal'} | Yellostack`, description: page?.intro ?? post?.summary ?? 'Ideas and insights from the Yellostack journal.' };
+  const locale = await getLocale();
+  if (path === 'blog') {
+    return seoMetadata({
+      title: locale === 'ar' ? `${translate('Ideas worth building on.', locale, content.copy)} | YelloStack` : 'YelloStack Journal | YelloStack',
+      description: locale === 'ar' ? translate('Perspectives on technology, design and the businesses we build together.', locale, content.copy) : 'Ideas and insights on technology, design and business from the YelloStack journal.',
+      path: '/blog',
+    });
+  }
+  if (!page && !post) return seoMetadata({ title: 'Page not found | YelloStack', description: 'The requested page could not be found.', path: `/${path}`, index: false });
+  const title = `${page?.title ?? post?.title ?? 'YelloStack Journal'} | YelloStack`;
+  const rawDescription = page?.intro ?? (post ? `${post.title}. ${post.summary}` : 'Ideas and insights on technology, design and business from the YelloStack journal.');
+  const description = rawDescription.length > 160 ? `${rawDescription.slice(0, 157).trimEnd()}…` : rawDescription;
+  return seoMetadata({ title, description, path: `/${path}`, image: post?.coverImage || '/logoyelostack.png', type: post ? 'article' : 'website' });
 }
 
 export default async function Page({ params }: Props) {
